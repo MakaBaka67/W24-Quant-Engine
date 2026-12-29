@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantengine-replay"
+version = "0.1.0"
+description = "Replay OHLC decisions at later opens and audit historical signals."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "mbaresakubva-cyber"}]
+dependencies = []
+keywords = ["backtesting", "reproducibility", "drawdown", "time-series"]
+
+[project.urls]
+Repository = "https://github.com/mbaresakubva-cyber/QuantEngine"
+Issues = "https://github.com/mbaresakubva-cyber/QuantEngine/issues"
+
+[project.scripts]
+quantengine = "quantengine.__main__:main"
+
+[tool.setuptools]
+packages = ["quantengine"]
+
+[tool.setuptools.package-data]
+quantengine = ["gap.csv"]
