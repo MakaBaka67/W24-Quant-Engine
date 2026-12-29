@@ -1,5 +1,7 @@
 import io
 import json
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from decimal import Decimal
@@ -89,6 +91,25 @@ class CLITests(unittest.TestCase):
         with redirect_stdout(buf):
             main(list(argv))
         return buf.getvalue()
+
+    def test_compatible_api(self):
+        import quantengine
+        import w24_quant_engine as w24
+
+        for name in quantengine.__all__:
+            self.assertIs(getattr(w24, name), getattr(quantengine, name))
+        self.assertIs(w24.read_csv, read_csv)
+        self.assertEqual(w24.__version__, quantengine.__version__)
+
+    def test_module_entry_points_agree(self):
+        def replay(module):
+            output = subprocess.check_output(
+                [sys.executable, "-m", module, "--fee-bps", "10", "--json"], text=True
+            )
+            return json.loads(output)
+
+        self.assertEqual(replay("w24_quant_engine"), replay("quantengine"))
+        self.assertIn("W24 Quant Engine", self.invoke())
 
     def test_builtin_example(self):
         report = self.invoke()
