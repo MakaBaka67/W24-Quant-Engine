@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>W24 Quant Engine · Portfolio report</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f3f5f9; --ink:#132342; --muted:#566781; --edge:#dce3ef;
+  --soft:#f5f7fb; --accent:#2856dc; --up:#08745b; --down:#b5354b;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(25px,3vw,33px); letter-spacing:-1.2px; font-weight:680; line-height:1.2}
+h2 {font-size:17px; font-weight:670; letter-spacing:-.35px}
+button,select {cursor:pointer; color:inherit; background:none; font:inherit; border:0; border-radius:7px; padding:7px 12px; font-weight:560}
+button:disabled {opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible {outline:3px solid #7297fc; outline-offset:2px}
+button:hover:not(:disabled), select:hover {background:#eaf0fe}
+select {border:1px solid var(--edge);padding:6px 8px;max-width:100%;font-size:13px}
+.wrap {width:min(1180px,94%);margin:auto}
+.row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.group {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header {background:#111f39;color:white}
+header .wrap {min-height:66px}
+.brand {font-size:17px;font-weight:675;letter-spacing:-.45px;gap:11px}
+.logo {width:34px;height:34px}
+#version {color:#bcc9de;border-left:1px solid #42516a;font-size:12px;letter-spacing:.2px;padding-left:11px;font-weight:500}
+#export {display:flex;align-items:center;gap:8px;border:1px solid #53627d;background:#213452;color:white;font-size:13px;padding:7px 14px}
+#export:hover {background:#314a74}
+main {padding:27px 0 18px}
+.intro {margin-bottom:21px}
+.sub,.hint {font-size:13px;color:var(--muted)}
+.sub {margin-top:7px}
+.tag {display:inline-flex;align-items:center;font-size:11px;letter-spacing:.85px;text-transform:uppercase;font-weight:700;border-radius:6px;background:#e4eaff;color:#2949ac;padding:5px 9px;gap:7px}
+#source:before {content:"";display:block; width:6px;height:6px;border-radius:50%;background:currentColor}
+.card {background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:0 2px 3px #12245004;min-width:0}
+.stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0}
+.stat {padding:0 23px;min-width:0}
+.stat+.stat {border-left:1px solid var(--edge)}
+.stat b {display:block;margin:3px 0;font-size:clamp(21px,2.3vw,29px);line-height:1.32;letter-spacing:-.8px;font-weight:650;overflow-wrap:anywhere}
+.label {color:var(--muted);font-size:13px;font-weight:540}
+.up {color:var(--up)}
+.down {color:var(--down)}
+.split {margin:18px 0;display:grid;grid-template-columns:minmax(0,2.18fr) minmax(300px,1fr);gap:18px}
+.pad {padding:21px 23px}
+.segment {display:inline-flex;padding:3px;background:#f0f3f9;border-radius:9px;gap:2px}
+.segment button {font-size:12px;padding:5px 12px;color:var(--muted)}
+.segment [aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 4px #2038681f}
+#plot {position:relative;margin-top:14px;cursor:crosshair;touch-action:pan-y}
+#chart {display:block;width:100%;height:245px;overflow:visible}
+#tip {position:absolute;pointer-events:none;background:#112443;color:white;padding:8px 12px;border-radius:8px;box-shadow:0 3px 13px #12245024;font-size:12px; white-space:pre-line}
+#tip b {font-size:15px}
+#key {display:inline-flex;align-items:center;gap:7px;max-width:100%;overflow-wrap:anywhere;font-weight:600}
+.dot {display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:3px;flex-shrink:0}
+#allocation {display:flex;height:12px;overflow:hidden;gap:2px;border-radius:5px;margin:17px 0 11px;background:#edf1f7}
+#assets {margin-top:8px;max-height:217px;overflow:auto}
+.asset {display:grid;grid-template-columns:10px 1fr auto;gap:10px;width:100%;padding:11px 7px;border-bottom:1px solid #edf1f6;border-radius:6px;text-align:left;align-items:center}
+.asset[aria-pressed=true] {background:#eaf0fe}
+.asset span {overflow-wrap:anywhere;min-width:0}
+.asset small {font-size:12px;color:var(--muted);font-weight:450;display:block;margin-top:1px}
+.asset strong {text-align:right;font-weight:630}
+#reset {color:var(--accent);font-size:12px;padding:4px 8px}
+#cashNote {margin:11px 0 0;font-size:12px}
+.tabs {justify-content:flex-start;gap:18px;border-bottom:1px solid var(--edge);padding:0 22px}
+.tabs button {padding:16px 1px 13px;color:var(--muted);font-size:14px;border-bottom:3px solid transparent;border-radius:0}
+.tabs button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+.badge {margin-left:6px;color:var(--muted);font-size:12px;background:#edf1f7;display:inline-block;padding:0 6px;border-radius:5px}
+[aria-pressed=true] .badge {color:#234ab9;background:#e7edff}
+.toolbar {padding:16px 22px}
+.scroll {overflow:auto}
+table {font-size:13px;width:100%;text-align:right;white-space:nowrap;border-collapse:collapse}
+th,td {border-bottom:1px solid #e8edf5;padding:11px 14px}
+th {font-weight:550;font-size:12px;color:var(--muted);background:#f5f7fb}
+td:first-child,th:first-child {text-align:left;padding-left:22px}
+td:last-child,th:last-child {padding-right:22px}
+tbody tr:last-child td {border-bottom:0}
+tbody tr:hover {background:#f8faff}
+td button {padding:3px 6px;color:var(--accent);font-size:13px}
+td button::before {content:"+";display:inline-block;width:16px;text-align:left;font-weight:600}
+td button[aria-expanded=true]::before {content:"−"}
+.details {background:#f6f8ff;white-space:normal}
+.score {display:inline-block;background:white;border:1px solid var(--edge);border-radius:6px;margin:5px 6px 4px 0;padding:5px 9px}
+.selected {border-color:#91aafb;color:#1946be}
+.bar {display:inline-block;vertical-align:middle;background:#edf1f6;width:85px;height:7px;border-radius:4px;margin-right:10px;position:relative}
+.bar i {height:100%;background:currentColor;position:absolute;border-radius:4px}
+.side {font-size:11px;letter-spacing:.4px;padding:3px 7px;border-radius:5px;font-weight:700}
+.side.up {background:#e2f6ed}
+.side.down {background:#fcebef}
+#pager {border-top:1px solid var(--edge);padding:10px 18px}
+#model {line-height:1.7}
+#model p {margin-top:8px;max-width:92ch}
+footer {color:var(--muted);font-size:12px;padding:0 0 24px}
+[hidden] {display:none!important}
+@media(max-width:900px) {
+  .split {grid-template-columns:1fr}
+  .stat {padding:0 15px}
+  #assets {max-height:none}
+}
+@media(max-width:640px) {
+  .wrap {width:93%}
+  .stats {grid-template-columns:1fr 1fr;padding:0}
+  .stat {padding:14px 12px}
+  .stat:nth-child(3) {border-left:none}
+  .stat:nth-child(n+3) {border-top:1px solid var(--edge)}
+  .stat b {font-size:22px}
+  #version,.wide {display:none}
+  .brand {font-size:15px;gap:7px}
+  .logo {width:29px;height:29px}
+  #export {padding:7px 9px;gap:5px;font-size:12px}
+  .sub,.hint,.label {font-size:12px}
+  main {padding-top:19px}
+  .intro {margin-bottom:15px;gap:10px}
+  .split {margin:13px 0;gap:13px}
+  .pad {padding:16px 13px}
+  h2 {font-size:16px}
+  .segment button {padding:5px 8px}
+  #chart {height:208px}
+  .tabs {padding:0 12px;gap:14px}
+  .tabs button {font-size:12px}
+  .badge {margin-left:3px;padding:0 4px}
+  .toolbar {padding:13px}
+  th,td {padding:10px;font-size:12px}
+  td:first-child,th:first-child {padding-left:13px}
+  td:last-child,th:last-child {padding-right:13px}
+  #filter {max-width:48vw}
+  #pager {padding:9px}
+}
+@media screen and (max-width:760px) {
+  .scroll thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scroll table,.scroll tbody {display:block;white-space:normal}
+  .scroll tbody tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;padding:13px;border-top:1px solid var(--edge)}
+  .scroll td,.scroll td:first-child,.scroll td:last-child {display:block;border:0;padding:0;text-align:left;overflow-wrap:anywhere}
+  .scroll td::before {display:block;color:var(--muted);font-size:11px;font-weight:450}
+  .scroll td:nth-child(n+4) {font-weight:600}
+  #foldRows td:first-child:not(.details) {grid-row:1 / 3;align-self:center;grid-column:1}
+  #foldRows td:nth-child(2), #foldRows td:nth-child(3) {grid-column:2 / 4;text-align:right}
+  #foldRows td:nth-child(2)::before {content:"Train  ";display:inline;white-space:pre}
+  #foldRows td:nth-child(3)::before {content:"Test  ";display:inline;white-space:pre}
+  #foldRows td:nth-child(4)::before {content:"Window"}
+  #foldRows td:nth-child(5)::before {content:"Test return"}
+  #foldRows td:nth-child(6)::before {content:"Drawdown"}
+  #foldRows td button {padding:7px 9px;background:#eef3ff}
+  #foldRows .bar {display:none}
+  #foldRows .details {grid-column:1 / 4}
+  #foldRows tr[id] {background:#f6f8ff}
+  #fillRows td:nth-child(1) {grid-column:1 / 3;font-weight:680}
+  #fillRows td:nth-child(2) {text-align:right}
+  #fillRows td:nth-child(3),#fillRows td:nth-child(4) {grid-column:1 / 4;font-weight:450}
+  #fillRows td:nth-child(3)::before {content:"Decision  ";display:inline;white-space:pre}
+  #fillRows td:nth-child(4)::before {content:"Fill  ";display:inline;white-space:pre}
+  #fillRows td:nth-child(5)::before {content:"Price"}
+  #fillRows td:nth-child(6)::before {content:"Units"}
+  #fillRows td:nth-child(7)::before {content:"Fee"}
+  #pager button {font-size:12px;padding:7px}
+}
+@media print {body {background:white} .wrap {width:100%} #export,#reset,#tip {display:none} .card {break-inside:avoid} .scroll {overflow:visible} th,td {font-size:10px;padding:5px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="group brand">
+      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" fill="#3462ed" rx="9"/>
+        <path d="M5 11l7 15 6-12 6 12 7-15" fill="none" stroke="white" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M22 9h9v3h-9z" fill="#6df2cc"/>
+      </svg>
+      W24 Quant Engine <span id="version"></span>
+    </div>
+    <button id="export" aria-label="Download JSON ledger">
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/>
+      </svg> <span class="wide">Download</span> JSON
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to inspect the embedded report. No internet connection is needed.</noscript>
+  <div class="row intro">
+    <div><h1>Portfolio replay</h1><p id="period" class="sub"></p></div>
+    <div class="group"><span class="tag" id="source"></span><span class="tag" id="method"></span></div>
+  </div>
+  <section class="card stats" aria-label="Portfolio summary">
+    <div class="stat"><span class="label">Ending equity</span><b id="end"></b><p class="hint" id="start"></p></div>
+    <div class="stat"><span class="label">Net return</span><b id="net"></b><p class="hint" id="delta"></p></div>
+    <div class="stat"><span class="label">Max drawdown</span><b id="dd" class="down"></b><p class="hint">Peak to closing low</p></div>
+    <div class="stat"><span class="label">Fees paid</span><b id="fees"></b><p class="hint" id="count"></p></div>
+  </section>
+  <div class="split">
+    <section class="card pad">
+      <div class="row">
+        <h2>Performance</h2>
+        <div class="segment" role="group" aria-label="Chart type">
+          <button id="equity" aria-pressed="true">Equity</button>
+          <button id="drawdown" aria-pressed="false">Drawdown</button>
+        </div>
+      </div>
+      <div id="plot" tabindex="0" role="slider" aria-label="Inspect closing bar with arrow keys" aria-valuemin="1">
+        <svg id="chart" aria-hidden="true"></svg><div id="tip" hidden></div>
+      </div>
+      <div class="row hint"><span id="key"><i class="dot"></i>Portfolio</span><span>Point or use ← → to inspect</span></div>
+    </section>
+    <section class="card pad">
+      <div class="row"><h2>By asset</h2><button id="reset">Show portfolio</button></div>
+      <div id="allocation" role="img" aria-label="Starting allocation"></div>
+      <div class="row hint"><span>Asset · starting share</span><span>End value · net</span></div>
+      <div id="assets"></div>
+      <p class="hint" id="cashNote"></p>
+    </section>
+  </div>
+  <section class="card">
+    <div class="row tabs" role="group" aria-label="Inspect results">
+      <button id="foldTab">Walk-forward<span class="badge" id="nf"></span></button>
+      <button id="fillTab">Fills<span class="badge" id="nt"></span></button>
+      <button id="modelTab">Method</button>
+    </div>
+    <div id="folds">
+      <div class="row toolbar hint"><span id="split"></span><span>Expand a fold for training scores</span></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Walk-forward results">
+        <table><thead><tr><th>Fold</th><th>Training dates · UTC</th><th>Test dates · UTC</th><th>Window</th><th>Test return</th><th>Max drawdown</th></tr></thead><tbody id="foldRows"></tbody></table>
+      </div>
+    </div>
+    <div id="fills" hidden>
+      <div class="row toolbar">
+        <div class="group"><select id="filter" aria-label="Filter fills by asset"><option value="">All assets</option></select>
+          <select id="side" aria-label="Filter fills by side"><option value="">Both sides</option><option>BUY</option><option>SELL</option></select></div>
+        <span class="hint">Timestamps in UTC · rounded for display</span>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Executed orders">
+        <table><thead><tr><th>Asset</th><th>Side</th><th>Decision</th><th>Fill</th><th>Price</th><th>Units</th><th>Fee</th></tr></thead><tbody id="fillRows"></tbody></table>
+      </div>
+      <div class="row" id="pager"><span class="hint" id="range" aria-live="polite"></span><div><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+    </div>
+    <div id="model" class="pad" hidden>
+      <h2>How to read this run</h2>
+      <p id="execution"></p><p id="training"></p>
+      <p>Each asset keeps its own cash and proceeds. Unallocated cash stays idle. A position still open at the end is marked at the last close without an exit fee. Drawdown uses closing equity. The chart uses equally spaced bars.</p>
+      <p>Figures are in units of the supplied cash balance. The JSON ledger retains decimal strings and includes every target, balance and fill. The report only rounds for display.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap row"><span id="notice"></span><span>W24 Quant Engine · Offline report</span></footer>
+<script id="data" type="application/json"><!--LEDGER--></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const {time, assets, fills, validation: check, config, summary} = data;
+const initial = Number(config.initial_cash);
+const money = (n,d=2) => Number(n).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = n => Math.abs(n)<.00005 ? "0.00%" : (n > 0 ? "+" : "") + money(100*n) + "%";
+const loss = n => pct(-Math.abs(n));
+const tone = n => n > 0 ? "up" : n < 0 ? "down" : "";
+const day = (s,year=true) => new Date(s).toLocaleDateString("en-GB", {timeZone:"UTC",day:"2-digit",month:"short",year:year?"numeric":undefined});
+const stamp = s => s.endsWith("T00:00:00Z") ? day(s) : day(s)+" "+s.slice(11,-1);
+const spanDates = (a,b) => day(a,a.slice(0,4)!==b.slice(0,4))+" – "+day(b);
+function el(tag,text,cls) {
+  const out=document.createElement(tag);
+  if(text!==undefined) out.textContent=text;
+  if(cls) out.className=cls;
+  return out;
+}
+function put(id,v) { $(id).textContent=v; }
+function pressed(id,v) { $(id).setAttribute("aria-pressed",String(v)); }
+const colors=["#295be2","#0b9b87","#d68a21","#8552c8","#d15077","#2485b7"];
+const color=i => colors[i%colors.length];
+put("version","v"+data.version);
+put("period",spanDates(time[0],time.at(-1))+"  ·  "+time.length+" bars  ·  "+assets.length+(assets.length===1?" asset":" assets"));
+put("source",data.synthetic?"Synthetic data":"CSV data");
+put("method",check?"Out of sample":data.window?"Fixed window":"CSV targets");
+put("end",money(summary.final_equity));
+put("start","Started at "+money(initial));
+put("net",pct(summary.total_return));
+$("net").className=tone(summary.total_return);
+const change = Number(summary.final_equity)-initial;
+put("delta",(change>0?"+":"")+money(change)+" after costs");
+put("dd",loss(summary.max_drawdown));
+put("fees",money(summary.fees));
+put("count",fills.length+" fills · "+config.fee_bps+" bps per fill");
+put("notice",data.synthetic?"Fictional prices for testing. Results do not represent live trades.":"Historical simulation. No live orders were placed.");
+put("execution","Long or cash. Each close decision executes at the open "+config.delay+
+  (config.delay===1?" bar":" bars")+" later, with "+config.slippage_bps+" bps of adverse slippage and "+config.fee_bps+" bps in fees per fill.");
+put("training",check?
+  "Each fold selects the trailing mean with the highest net training return, breaking ties in favor of the shorter window. Gap bars are excluded from fitting. Earlier closes can warm up a test decision. Only test bars enter the continuous replay. Positions and pending orders carry across folds. Unused trailing bars: "+check.unused_tail+".":
+  data.window ? "Each asset enters when its close exceeds the trailing "+data.window+"-bar mean.":"Targets come from the supplied files. The replay cannot establish how these targets were calculated.");
+$("export").onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=el("a");
+  a.href=url; a.download="W24-ledger.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+let active=-1, drawLoss=false, cursor=time.length-1, geometry;
+const chart=$("chart"), plot=$("plot");
+const ns="http://www.w3.org/2000/svg";
+function svg(tag,attributes,text,parent=chart) {
+  const item=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attributes)) item.setAttribute(k,v);
+  if(text!==undefined) item.textContent=text;
+  parent.append(item);
+  return item;
+}
+function inspect(index,show=true) {
+  const {x,y,values,width,top,bottom}=geometry;
+  cursor=Math.max(0,Math.min(index,time.length-1));
+  const vx=x(cursor), vy=y(values[cursor]);
+  const amount=drawLoss?loss(values[cursor]):money(values[cursor]);
+  plot.setAttribute("aria-valuenow",cursor+1);
+  plot.setAttribute("aria-valuetext",stamp(time[cursor])+" UTC, "+amount);
+  $("guide").setAttribute("d","M"+vx+","+top+"V"+bottom);
+  $("guide").style.opacity=show?1:0;
+  $("point").setAttribute("cx",vx); $("point").setAttribute("cy",vy);
+  const tip=$("tip"); tip.hidden=!show;
+  if(show) {
+    tip.replaceChildren(document.createTextNode(stamp(time[cursor])+" UTC\n"),el("b",amount));
+    tip.style.left=Math.max(0,Math.min(width-tip.offsetWidth, vx>width/2?vx-tip.offsetWidth-12:vx+12))+"px";
+    tip.style.top=Math.max(0,Math.min(bottom-tip.offsetHeight,vy-36))+"px";
+  }
+}
+function draw() {
+  const asset=assets[active], seq=(asset||data).equity.map(Number);
+  const ink=drawLoss?"#bc425c":asset?color(active):"#2856dc";
+  let peak=asset?Number(asset.initial_cash):initial;
+  const values=seq.map(v=>{peak=Math.max(peak,v);return drawLoss?(v/peak-1):v;});
+  const width=chart.clientWidth, height=chart.clientHeight;
+  if(!width || !height) return;
+  let lo=values[0],hi=lo;
+  for(const n of values) {lo=Math.min(lo,n);hi=Math.max(hi,n);}
+  const pad=(hi-lo || Math.abs(hi)*.1 || .1)*.1;
+  lo-=pad; hi=drawLoss?0:hi+pad;
+  const units=drawLoss?100:1;
+  const digits=Math.max(0, Math.min(8,Math.ceil(-Math.log10((hi-lo)*units/5))))+(drawLoss?1:0);
+  const tick=n=>money(n===0?0:n*units,digits)+(drawLoss?"%":"");
+  const left=Math.max(42,Math.max(tick(hi).length,tick(lo).length)*7+12),right=width-9,top=13,bottom=height-28;
+  const x=i=>time.length===1?(left+right)/2:left+(right-left)*i/(time.length-1);
+  const y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
+  geometry={x,y,values,width,top,bottom,left,right};
+  chart.replaceChildren();
+  const grad=svg("linearGradient",{id:"fade",x1:0,y1:drawLoss?1:0,x2:0,y2:drawLoss?0:1},undefined,svg("defs",{}));
+  for(const [offset,opacity] of [[0,.22],[1,.018]]) svg("stop",{offset,"stop-color":ink,"stop-opacity":opacity},undefined,grad);
+  const font={"font-size":11,fill:"#62718a"};
+  for(let k=0;k<=4;k++){
+    const v=hi-(hi-lo)*k/4,py=y(v);
+    svg("path",{d:"M"+left+" "+py+"H"+right,stroke:"#e0e6f0","stroke-dasharray":"3 3"});
+    svg("text",{x:left-9,y:py+4,"text-anchor":"end",...font},tick(v));
+  }
+  const count=Math.min(time.length,Math.max(2,Math.floor((right-left)/84)));
+  const intraday=time[0].slice(0,10)===time.at(-1).slice(0,10);
+  for(let k=0;k<count;k++){
+    const idx=Math.round((time.length-1)*k/Math.max(count-1,1));
+    svg("text",{x:x(idx),y:height-6,"text-anchor":!k?"start":k===count-1?"end":"middle",...font},
+      intraday?time[idx].slice(11,16):day(time[idx],false));
+  }
+  const path=values.map((v,i)=>(i?"L":"M")+x(i).toFixed(2)+","+y(v).toFixed(2)).join("");
+  const base=drawLoss?top:bottom;
+  svg("path",{d:path+"V"+base+"H"+x(0)+"Z",fill:"url(#fade)"});
+  svg("path",{d:path,stroke:ink,"stroke-width":2.3,fill:"none","stroke-linejoin":"round"});
+  svg("path",{id:"guide",stroke:ink,"stroke-dasharray":"3 3"});
+  svg("circle",{id:"point",r:4.4,fill:ink,stroke:"white","stroke-width":1.6});
+  const dot=el("i",undefined,"dot");dot.style.background=ink;
+  $("key").replaceChildren(dot,document.createTextNode((asset?asset.symbol:"Portfolio")+" · "+(drawLoss?"Drawdown":"Equity")));
+  plot.setAttribute("aria-valuemax",time.length);
+  pressed("equity",!drawLoss); pressed("drawdown",drawLoss);
+  inspect(time.length-1,false);
+}
+function move(event) {
+  const {left,right}=geometry;
+  inspect(Math.round((event.clientX-plot.getBoundingClientRect().left-left)/(right-left)*(time.length-1)));
+}
+plot.onpointermove=plot.onpointerdown=move;
+plot.onpointerleave=()=>inspect(time.length-1,false);
+plot.onfocus=()=>inspect(cursor);
+plot.onblur=()=>inspect(time.length-1,false);
+plot.onkeydown=e=>{
+  const keys={ArrowLeft:cursor-1,ArrowRight:cursor+1,Home:0,End:time.length-1};
+  if(Object.hasOwn(keys,e.key)) {e.preventDefault();inspect(keys[e.key]);}
+};
+$("equity").onclick=()=>{drawLoss=false;draw();};
+$("drawdown").onclick=()=>{drawLoss=true;draw();};
+function selectAsset(i) {
+  active=i;
+  Array.from($("assets").children).forEach((b,n)=>b.setAttribute("aria-pressed",String(i===n)));
+  $("reset").disabled=i<0;
+  draw();
+}
+function segment(share,ink,label) {
+  const part=el("span");
+  part.style.flex=String(share);part.style.background=ink;
+  part.title=label+" "+money(share*100,1)+"%";
+  $("allocation").append(part);
+}
+assets.forEach((asset,i)=>{
+  const share=asset.initial_cash/initial;
+  segment(share,color(i),asset.symbol);
+  const b=el("button",undefined,"asset");
+  const dot=el("i",undefined,"dot");dot.style.background=color(i);
+  const label=el("span",asset.symbol);
+  label.append(el("small",money(100*share,1)+"%"));
+  const value=el("strong",money(asset.equity.at(-1)));
+  const ret=el("small",pct(asset.net_return));
+  ret.style.color=asset.net_return>=0?"var(--up)":"var(--down)";
+  value.append(ret); b.append(dot,label,value);
+  b.onclick=()=>selectAsset(i===active?-1:i);
+  $("assets").append(b);
+  $("filter").add(new Option(asset.symbol,asset.symbol));
+});
+if(Number(data.reserve)>0) segment(data.reserve/initial,"#adb8ce","Reserve");
+put("cashNote","Idle reserve "+money(data.reserve)+" · Select an asset to chart it.");
+$("reset").onclick=()=>selectAsset(-1);
+selectAsset(-1);
+new ResizeObserver(draw).observe(chart);
+
+function switchView(name) {
+  for(const [prefix,area] of [["fold","folds"],["fill","fills"],["model","model"]]) {
+    $(area).hidden=name!==prefix;
+    pressed(prefix+"Tab",name===prefix);
+  }
+}
+for(const name of ["fold","fill","model"]) $(name+"Tab").onclick=()=>switchView(name);
+$("foldTab").hidden=!check;
+if(check){
+  put("nf",check.folds.length);
+  put("split",check.train+" train · "+check.gap+" gap · "+check.test+" test bars per fold");
+  const max=check.folds.reduce((m,f)=>Math.max(m,Math.abs(f.net_return)),1e-10);
+  check.folds.forEach((f,i)=>{
+    const line=el("tr"), open=el("button",String(i+1).padStart(2,"0"));
+    const label=el("td");label.append(open);
+    const ret=el("td",undefined,tone(f.net_return));
+    const bar=el("span",undefined,"bar"), part=el("i");
+    part.style.width=Math.abs(f.net_return)/max*50+"%";
+    part.style[f.net_return<0?"right":"left"]="50%";
+    bar.append(part);ret.append(bar,document.createTextNode(pct(f.net_return)));
+    const dates=(a,b)=>a.endsWith("T00:00:00Z")&&b.endsWith("T00:00:00Z")?
+      spanDates(a,b):stamp(a)+" – "+stamp(b);
+    line.append(label,el("td",dates(f.train_start,f.train_end)),el("td",dates(f.test_start,f.test_end)),
+                el("td",f.window+" bars"),ret,el("td",loss(f.drawdown)));
+    const extra=el("tr"),scores=el("td",undefined,"details");scores.colSpan=6;
+    scores.append(el("p","Net training returns · highest return wins, then the shortest window","hint"));
+    for(const s of f.scores){
+      const chosen=s.window===f.window;
+      scores.append(el("span",s.window+" bars   "+pct(s.net_return)+(chosen?"  ✓":""),chosen?"score selected":"score"));
+    }
+    extra.append(scores);extra.hidden=true;extra.id="fit"+i;
+    open.setAttribute("aria-label","Training scores for fold "+(i+1));
+    open.setAttribute("aria-controls",extra.id);
+    open.setAttribute("aria-expanded","false");
+    open.onclick=()=>{extra.hidden=!extra.hidden;open.setAttribute("aria-expanded",String(!extra.hidden));};
+    $("foldRows").append(line,extra);
+  });
+}
+let page=0;
+const size=8;
+function showFills(){
+  const symbol=$("filter").value, side=$("side").value;
+  const rows=fills.filter(f=>(!symbol||f.symbol===symbol)&&(!side||side===f.side));
+  const offset=page*size;
+  $("fillRows").replaceChildren();
+  const precise=n=>Number(n)!==0&&Math.abs(n)<.00005?Number(n).toPrecision(4):money(n,4);
+  for(const f of rows.slice(offset,offset+size)){
+    const row=el("tr"),badge=el("td");
+    badge.append(el("span",f.side,f.side==="BUY"?"side up":"side down"));
+    row.append(el("td",f.symbol),badge,el("td",stamp(time[f.decision_index])),el("td",stamp(time[f.execution_index])),
+               el("td",precise(f.price)),el("td",precise(f.units)),el("td",precise(f.fee)));
+    $("fillRows").append(row);
+  }
+  put("range",rows.length?(offset+1)+"–"+Math.min(offset+size,rows.length)+" of "+rows.length+" fills":"No matching fills");
+  $("prev").disabled=!page;
+  $("next").disabled=offset+size>=rows.length;
+}
+$("prev").onclick=()=>{page--;showFills();};
+$("next").onclick=()=>{page++;showFills();};
+$("filter").onchange=$("side").onchange=()=>{page=0;showFills();};
+put("nt",fills.length);
+showFills();
+switchView(check?"fold":"fill");
+</script>
+</body>
+</html>
