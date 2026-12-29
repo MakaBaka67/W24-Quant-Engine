@@ -1,6 +1,6 @@
-# QuantEngine
+# W24 Quant Engine
 
-**Which prices could your backtest actually trade?** QuantEngine is a small Python backtester that records the decision and execution bar for each fill. It includes a signal audit, chronological train/test splits and a drawdown stress test.
+**Which prices could your backtest actually trade?** W24 Quant Engine is a small Python backtester that records the decision and execution bar for each fill. It includes a signal audit, chronological train/test splits and a drawdown stress test.
 
 Python 3.11+ · Standard library at runtime · MIT · Research use
 
@@ -11,9 +11,9 @@ Python 3.11+ · Standard library at runtime · MIT · Research use
 Run from the repository root. You can work offline once you have the source.
 
 ```sh
-git clone https://github.com/mbaresakubva-cyber/QuantEngine.git
-cd QuantEngine
-python -m quantengine
+git clone https://github.com/mbaresakubva-cyber/W24-Quant-Engine.git
+cd W24-Quant-Engine
+python -m w24_quant_engine
 ```
 
 The [three synthetic bars](quantengine/gap.csv) show why a seemingly profitable trade can lose money. The strategy makes each decision after the close. Filling at those same closes would turn 100 into 112, a **12% gain**. By waiting for the next open, the simulated trade buys at 110 and sells at 108, a **1.82% loss**.
@@ -29,15 +29,17 @@ The drop from the peak of 1,120 to 1,080 is **3.57%**. These are invented prices
 ## Inspect the trade ledger
 
 ```sh
-python -m quantengine --fee-bps 10 --slippage-bps 3 --json
-python -m quantengine examples/synthetic.csv --window 5 --fee-bps 10 --slippage-bps 3 --paths 500 --block 5 --seed 42
+python -m w24_quant_engine --fee-bps 10 --slippage-bps 3 --json
+python -m w24_quant_engine examples/synthetic.csv --window 5 --fee-bps 10 --slippage-bps 3 --paths 500 --block 5 --seed 42
 python -m examples.audit
 python -m unittest discover -s tests -v
 ```
 
 The first command emits every fill and closing balance. The second uses a trailing average and resamples five-return blocks of a 90-bar synthetic series. The third compares a trailing average with an intentionally flawed signal that reads tomorrow’s close. The last runs the tests.
 
-For an installed command, use `python -m pip install .` in a virtual environment and then run `quantengine --help`.
+For an installed command, use `python -m pip install .` in a virtual environment and then run `w24-quant-engine --help`.
+
+The distribution is `w24-quant-engine`. Use `import w24_quant_engine` in new scripts. The original `quantengine` imports, `python -m quantengine` and `quantengine` command remain available.
 
 ## Bring your own CSV
 
@@ -51,7 +53,7 @@ time,open,high,low,close,target
 ```
 
 ```sh
-python -m quantengine prices.csv --cash 1100 --delay 1 --fee-bps 10 --slippage-bps 3 --json > ledger.json
+python -m w24_quant_engine prices.csv --cash 1100 --delay 1 --fee-bps 10 --slippage-bps 3 --json > ledger.json
 ```
 
 With `--window N`, the engine computes its own targets and ignores any target column. One basis point is 0.01%. Fees and slippage apply to each fill. Monetary values and ratios in JSON are decimal strings. Fill indices start at zero and refer to the `marks` array.
@@ -59,8 +61,7 @@ With `--window N`, the engine computes its own targets and ignores any target co
 ## Test a strategy in Python
 
 ```python
-from quantengine import Config, above_average, first_revision, run
-from quantengine.io import read_csv
+from w24_quant_engine import Config, above_average, first_revision, read_csv, run
 
 with open("examples/synthetic.csv", newline="") as stream:
     bars, _ = read_csv(stream, with_targets=False)

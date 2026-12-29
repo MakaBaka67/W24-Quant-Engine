@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantengine-replay"
+name = "w24-quant-engine"
 version = "0.1.0"
-description = "Replay OHLC decisions at later opens and audit historical signals."
+description = "W24 Quant Engine replays trading signals at later opens and checks for historical revisions."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -15,14 +15,16 @@ dependencies = []
 keywords = ["backtesting", "reproducibility", "drawdown", "time-series"]
 
 [project.urls]
-Repository = "https://github.com/mbaresakubva-cyber/QuantEngine"
-Issues = "https://github.com/mbaresakubva-cyber/QuantEngine/issues"
+Repository = "https://github.com/mbaresakubva-cyber/W24-Quant-Engine"
+Issues = "https://github.com/mbaresakubva-cyber/W24-Quant-Engine/issues"
 
 [project.scripts]
+w24-quant-engine = "quantengine.__main__:main"
 quantengine = "quantengine.__main__:main"
 
 [tool.setuptools]
 packages = ["quantengine"]
+py-modules = ["w24_quant_engine"]
 
 [tool.setuptools.package-data]
 quantengine = ["gap.csv"]

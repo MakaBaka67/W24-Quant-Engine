@@ -1,4 +1,4 @@
-# Contributing to QuantEngine
+# Contributing to W24 Quant Engine
 
 A useful report can be three rows long. Give the smallest invented CSV that reproduces the issue, the exact command, the Python version, and the fills or balance you expected. Please remove private data and keys.
 
@@ -19,7 +19,7 @@ A useful report can be three rows long. Give the smallest invented CSV that repr
 
 ```sh
 python -m unittest discover -s tests -v
-python -m quantengine
+python -m w24_quant_engine
 python -m examples.audit
 ```
 
