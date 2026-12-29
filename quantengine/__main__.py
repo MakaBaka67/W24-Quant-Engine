@@ -15,7 +15,8 @@ from .io import encode, ledger, read_csv
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="quantengine", description="Replay close decisions at future opens."
+        prog="w24-quant-engine",
+        description="W24 Quant Engine replays close decisions at future opens."
     )
     parser.add_argument("csv", nargs="?", type=Path, help="OHLC file (default: synthetic gap demo)")
     parser.add_argument("--window", type=int, help="use trailing mean instead of the target column")
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     title = "Synthetic gap demo" if args.csv is None else args.csv.name
-    print(f"QuantEngine {__version__}  |  {title}  |  {len(bars)} bars")
+    print(f"W24 Quant Engine {__version__}  |  {title}  |  {len(bars)} bars")
     print("Decision bar -> Fill bar    Side     Price      Units        Fee")
     for fill in result.fills:
         print(f"{fill.decision_index:>12} -> {fill.execution_index:<11} "

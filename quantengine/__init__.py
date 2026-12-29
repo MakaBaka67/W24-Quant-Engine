@@ -1,4 +1,4 @@
-"""QuantEngine. Replay close decisions, inspect fills and test signal stability."""
+"""W24 Quant Engine. Replay close decisions, inspect fills and test signal stability."""
 
 from .core import Bar, Config, Fill, Mark, Result, run
 from .risk import Stress, bootstrap, max_drawdown
