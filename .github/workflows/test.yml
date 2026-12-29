@@ -28,3 +28,8 @@ jobs:
           python -m json.tool w24.json
           cmp w24.json legacy.json
           cmp w24.json module.json
+          w24-quant-engine portfolio --demo --report replay.html --json > portfolio.json
+          python -m json.tool portfolio.json > /dev/null
+          test -s replay.html
+          python -m quantengine portfolio --demo --json > legacy-portfolio.json
+          cmp portfolio.json legacy-portfolio.json
