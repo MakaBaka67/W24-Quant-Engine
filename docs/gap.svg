@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="456" viewBox="0 0 1040 456" role="img" aria-labelledby="title desc">
-<title id="title">QuantEngine · The overnight gap</title>
+<title id="title">W24 Quant Engine · The overnight gap</title>
 <desc id="desc">A buy decision at 100 fills at 110 the next day. A sell decision at 112 fills the following day at 108. The two fills lose 1.82 percent before fees.</desc>
 <rect width="1040" height="456" rx="18" fill="#101e2b"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
   <g fill="#ecf5fa" font-weight="bold">
-    <text x="42" y="56" font-size="34" letter-spacing="-1">QuantEngine</text>
+    <text x="42" y="56" font-size="34" letter-spacing="-1">W24 Quant Engine</text>
     <text x="999" y="49" font-family="DejaVu Sans Mono, monospace" font-size="15" letter-spacing="2" text-anchor="end" fill="#accecf">01  /  THE OVERNIGHT GAP</text>
   </g>
   <path d="M42 81H998M42 376H998" stroke="#39505f"/>

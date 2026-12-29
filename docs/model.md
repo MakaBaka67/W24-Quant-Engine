@@ -1,4 +1,4 @@
-# How the replay works
+# How W24 Quant Engine replays trades
 
 ## Timing
 
@@ -33,7 +33,7 @@ Start the strategy with clean state for every invocation. Checking all prefixes 
 ## Walk-forward ranges
 
 ```python
-from quantengine import walk_forward
+from w24_quant_engine import walk_forward
 
 for train, test in walk_forward(length=12, train=5, test=3, gap=1):
     print(list(train), list(test))
@@ -52,8 +52,8 @@ These scenarios reshuffle realized portfolio returns including any costs already
 ## Reference commands
 
 ```sh
-python -m quantengine --delay 2
-python -m quantengine examples/synthetic.csv --window 5 --fee-bps 10 --slippage-bps 3 --paths 500 --block 5 --seed 42
+python -m w24_quant_engine --delay 2
+python -m w24_quant_engine examples/synthetic.csv --window 5 --fee-bps 10 --slippage-bps 3 --paths 500 --block 5 --seed 42
 ```
 
 With a two-bar delay, the first order in the gap example executes at the third open, and the exit remains unfilled. The second command exercises all 90 invented candles. The [risk and CLI tests](../tests/test_risk_and_cli.py) also cover flat equity, short histories and invalid inputs.
