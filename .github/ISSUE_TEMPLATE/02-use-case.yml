@@ -1,0 +1,27 @@
+name: Describe a use case
+description: Explain a workflow you tried and a concrete improvement that would help.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. This is public. Use synthetic examples and omit trading records, private code, personal information and credentials.
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What were you trying to check?
+      description: Describe the workflow, the version you tried and where the current behavior falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What would count as success?
+      description: A short example with an expected result helps us build a test. Mention any workaround or tradeoff.
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Public example or integration (optional)
+      description: Link to an existing public project or example if it helps explain the request.

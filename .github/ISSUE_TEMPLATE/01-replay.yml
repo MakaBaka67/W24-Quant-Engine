@@ -1,0 +1,38 @@
+name: Report a replay problem
+description: Show a discrepancy in a fill, balance, test period or report.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use invented prices and labels. Remove keys, account information, private file paths and licensed data. For a report problem, describe the affected view instead of attaching your private ledger.
+  - type: input
+    id: environment
+    attributes:
+      label: W24 version and environment
+      description: Include the release or commit, Python version and operating system. Include the browser for report problems.
+      placeholder: "v0.2.0, Python 3.12, Linux"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest example that reproduces the problem
+      description: Paste the exact command or code and a few synthetic rows with their UTC offsets. An existing demo command works too.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Give the first decision time, fill, value or error you expected. Include a hand calculation if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: Quote the first mismatched row or the error message. Remove private details first.
+    validations:
+      required: true
