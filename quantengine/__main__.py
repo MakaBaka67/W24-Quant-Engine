@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from importlib.resources import files
 from pathlib import Path
 
@@ -14,7 +15,13 @@ from .io import encode, ledger, read_csv
 
 
 def main(argv: list[str] | None = None) -> None:
+    args_list = sys.argv[1:] if argv is None else argv
+    if args_list[:1] == ["portfolio"]:
+        from .portfolio_cli import main as portfolio_main
+
+        return portfolio_main(args_list[1:])
     parser = argparse.ArgumentParser(
+        epilog="For multi-asset runs: w24-quant-engine portfolio --help",
         prog="w24-quant-engine",
         description="W24 Quant Engine replays close decisions at future opens."
     )
