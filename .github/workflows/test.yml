@@ -21,4 +21,10 @@ jobs:
       - run: python -m pip install --no-deps .
       - name: Smoke test the installed package outside the checkout
         working-directory: ${{ runner.temp }}
-        run: quantengine --json | python -m json.tool
+        run: |
+          w24-quant-engine --json > w24.json
+          quantengine --json > legacy.json
+          python -m w24_quant_engine --json > module.json
+          python -m json.tool w24.json
+          cmp w24.json legacy.json
+          cmp w24.json module.json
