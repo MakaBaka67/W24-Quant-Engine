@@ -1,8 +1,7 @@
 """Run with python -m examples.audit from the repository root."""
 from pathlib import Path
 
-from quantengine import above_average, first_revision
-from quantengine.io import read_csv
+from w24_quant_engine import above_average, first_revision, read_csv
 
 
 def peek(bars):
