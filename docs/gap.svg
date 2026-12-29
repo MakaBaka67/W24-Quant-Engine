@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="456" viewBox="0 0 1040 456" role="img" aria-labelledby="title desc">
+<title id="title">QuantEngine · The overnight gap</title>
+<desc id="desc">A buy decision at 100 fills at 110 the next day. A sell decision at 112 fills the following day at 108. The two fills lose 1.82 percent before fees.</desc>
+<rect width="1040" height="456" rx="18" fill="#101e2b"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+  <g fill="#ecf5fa" font-weight="bold">
+    <text x="42" y="56" font-size="34" letter-spacing="-1">QuantEngine</text>
+    <text x="999" y="49" font-family="DejaVu Sans Mono, monospace" font-size="15" letter-spacing="2" text-anchor="end" fill="#accecf">01  /  THE OVERNIGHT GAP</text>
+  </g>
+  <path d="M42 81H998M42 376H998" stroke="#39505f"/>
+  <g fill="#b4c9d5" font-size="15" font-family="DejaVu Sans Mono, monospace" text-anchor="end">
+    <text x="83" y="142">112</text><text x="83" y="194">108</text>
+    <text x="83" y="246">104</text><text x="83" y="298">100</text>
+  </g>
+  <path d="M100 137H998 M100 189H998 M100 241H998 M100 293H998" stroke="#293e4f" stroke-dasharray="4 5"/>
+  <path d="M345 98V353 M704 98V353" stroke="#324959" stroke-dasharray="5 5"/>
+  <path d="M235 293L450 163 M603 137L823 189" fill="none" stroke="#a8bccc" stroke-dasharray="6 7" stroke-width="2"/>
+  <path d="M145 319L235 293 M450 163L603 137 M823 189L965 228" fill="none" stroke="#79ddd1" stroke-linecap="round" stroke-width="5"/>
+  <g fill="#101e2b" stroke="#79ddd1" stroke-width="4">
+    <circle cx="235" cy="293" r="8"/><circle cx="603" cy="137" r="8"/>
+  </g>
+  <g stroke="#101e2b" stroke-width="3" fill="#ffc572">
+    <rect x="441" y="154" width="18" height="18" rx="3"/><rect x="814" y="180" width="18" height="18" rx="3"/>
+  </g>
+  <g font-size="21" font-weight="bold" text-anchor="middle">
+    <text x="216" y="265" fill="#8be5da">Signal 100</text>
+    <text x="438" y="132" fill="#ffc572">Buy 110</text>
+    <text x="602" y="192" fill="#8be5da">Signal 112</text>
+    <text x="856" y="157" fill="#ffc572">Sell 108</text>
+  </g>
+  <g font-family="DejaVu Sans Mono, monospace" font-size="16" text-anchor="middle" letter-spacing="1.2" fill="#b4c9d5">
+    <text x="222" y="353">DAY 1</text><text x="524" y="353">DAY 2</text><text x="851" y="353">DAY 3</text>
+  </g>
+  <text x="42" y="424" font-size="21" fill="#b4c9d5">Synthetic prices · Zero costs</text>
+  <text x="998" y="424" text-anchor="end" font-size="23" font-weight="bold" fill="#eff7fb">Next-open return <tspan fill="#ffc572">−1.82%</tspan></text>
+</g>
+</svg>
