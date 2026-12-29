@@ -4,7 +4,7 @@
 
 Python 3.11+ · Standard library at runtime · MIT · Research use
 
-[Portfolio study](#run-a-portfolio-study) · [Execution model](docs/model.md) · [Test runs](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/actions/workflows/test.yml)
+[Download the HTML demo](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/releases/download/v0.2.0/W24_Quant_Engine_Demo.html) · [Portfolio study](#run-a-portfolio-study) · [Contribute](CONTRIBUTING.md) · [Execution model](docs/model.md) · [Test runs](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/actions/workflows/test.yml)
 
 ![A buy signal at 100 fills at 110. The sell signal at 112 fills at 108. The round trip loses 1.82%.](docs/gap.svg)
 
@@ -37,6 +37,12 @@ python -m w24_quant_engine portfolio --demo --report replay.html
 Open `replay.html` in a browser. The demo splits one starting balance among three fictional assets and makes decisions across six out-of-sample periods. Switch between equity and drawdown, compare the training scores for each period and filter the 59 fills by asset or side. Download the complete JSON ledger from the report. It works offline.
 
 The example uses 90 training bars, a two-bar gap and 30 test bars per fold. Only earlier prices determine which window wins. Positions, pending orders and costs continue through fold boundaries. The [portfolio guide](docs/portfolio.md) explains the assumptions, gives a Python example and shows how to use your own synchronized files.
+
+## Check the timing yourself
+
+Run `python -m examples.check_clocks` from the source directory. Two price bars can share the same local time and still be an hour apart. This [four-bar example](examples/check_clocks.py) shows why a one-bar delay and a two-bar delay give different fills. It also shows what happens when one instrument is missing a bar.
+
+[Follow the hand calculation](CONTRIBUTING.md#run-your-first-check) · [Find a first issue](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Report an issue](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/issues/new/choose)
 
 ## Inspect the trade ledger
 
