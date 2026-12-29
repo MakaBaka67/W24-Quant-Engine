@@ -1,12 +1,14 @@
 # W24 Quant Engine
 
-**Which prices could your backtest actually trade?** W24 Quant Engine is a small Python backtester that records the decision and execution bar for each fill. It includes a signal audit, chronological train/test splits and a drawdown stress test.
+**Which prices could your backtest actually trade?** W24 Quant Engine replays close decisions at later opens. Test a single asset or a portfolio, compare rolling out-of-sample results and trace each fill back to its decision.
 
 Python 3.11+ · Standard library at runtime · MIT · Research use
 
+[Portfolio study](#run-a-portfolio-study) · [Execution model](docs/model.md) · [Test runs](https://github.com/mbaresakubva-cyber/W24-Quant-Engine/actions/workflows/test.yml)
+
 ![A buy signal at 100 fills at 110. The sell signal at 112 fills at 108. The round trip loses 1.82%.](docs/gap.svg)
 
-## Try the example
+## Try the three-bar example
 
 Run from the repository root. You can work offline once you have the source.
 
@@ -25,6 +27,16 @@ The [three synthetic bars](quantengine/gap.csv) show why a seemingly profitable 
 | 3 | Sell 10 units at 108 | Hold cash | 1,080 |
 
 The drop from the peak of 1,120 to 1,080 is **3.57%**. These are invented prices with zero costs. The example tests timing and accounting.
+
+## Run a portfolio study
+
+```sh
+python -m w24_quant_engine portfolio --demo --report replay.html
+```
+
+Open `replay.html` in a browser. The demo splits one starting balance among three fictional assets and makes decisions across six out-of-sample periods. Switch between equity and drawdown, compare the training scores for each period and filter the 59 fills by asset or side. Download the complete JSON ledger from the report. It works offline.
+
+The example uses 90 training bars, a two-bar gap and 30 test bars per fold. Only earlier prices determine which window wins. Positions, pending orders and costs continue through fold boundaries. The [portfolio guide](docs/portfolio.md) explains the assumptions, gives a Python example and shows how to use your own synchronized files.
 
 ## Inspect the trade ledger
 
@@ -79,6 +91,6 @@ A prefix check reruns a deterministic strategy using shorter histories. It repor
 
 ## Scope
 
-Version 0.1.0 models one asset, long or cash, fractional units and full fills. It marks open positions at the final close. The simulator has no broker connection, live orders, borrowing, intrabar stops, market calendars, volume limits or corporate-action adjustments. Supply suitable inputs and treat the results as research examples.
+Version 0.2.0 models one or more synchronized assets with separate cash allocations, long or cash targets, fractional units and full fills. It marks open positions at the final close. The simulator has no broker connection, live orders, borrowing, intrabar stops, market calendars, volume limits or corporate-action adjustments. Supply suitable inputs and treat the results as research examples.
 
 [Execution and risk model](docs/model.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)

@@ -8,6 +8,8 @@ A useful report can be three rows long. Give the smallest invented CSV that repr
 - Show how a delayed exit changes exposure across a price gap.
 - Compare a short drawdown path with a hand calculation under resampling.
 - Improve an example that was hard to follow on your first run.
+- Test a partial portfolio allocation and explain the uninvested balance.
+- Check an open position that crosses a walk-forward boundary.
 
 ## Before opening a pull request
 
@@ -21,6 +23,7 @@ A useful report can be three rows long. Give the smallest invented CSV that repr
 python -m unittest discover -s tests -v
 python -m w24_quant_engine
 python -m examples.audit
+python -m w24_quant_engine portfolio --demo
 ```
 
 Keep the default runtime free of external packages. Do not send exchange credentials, account statements, paid datasets or third-party code you cannot share.
